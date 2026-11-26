@@ -65,6 +65,7 @@
   var settleTimer = 0;
   var victoryTimer = 0;
   var birdIdleTimer = 0;
+  var flightTimer = 0;
   var shakeTime = 0;
   var shakePower = 0;
   var paused = false;
@@ -135,6 +136,7 @@
     settleTimer = 0;
     victoryTimer = 0;
     birdIdleTimer = 0;
+    flightTimer = 0;
     shakeTime = 0;
     shakePower = 0;
     paused = false;
@@ -240,6 +242,7 @@
     activeBird = bird;
     pendingBird = null;
     birdIdleTimer = 0;
+    flightTimer = 0;
     phase = 'flying';
     Sfx.launch();
     updateHud();
@@ -416,7 +419,7 @@
       updateFlying(dt);
     } else if (phase === 'settling') {
       settleTimer += dt;
-      if (settleTimer > 1.15) {
+      if (settleTimer > 0.7) {
         if (pigsLeft <= 0) endLevel(true);
         else if (birdsLeft > 0) spawnBird();
         else endLevel(false);
@@ -436,6 +439,15 @@
     var bird = activeBird;
     if (!bird) return;
 
+    // 保险：小鸟在废墟里卡住打转时，也要在数秒后进入结算阶段
+    flightTimer += dt;
+    if (flightTimer > 4) {
+      activeBird = null;
+      phase = 'settling';
+      settleTimer = 0;
+      return;
+    }
+
     var outOfBounds = bird.x > level.worldWidth + 500 || bird.x < -600 || bird.y > 900;
     var speed = Math.sqrt(bird.vx * bird.vx + bird.vy * bird.vy);
 
@@ -448,10 +460,10 @@
       return;
     }
 
-    if (speed < 22) birdIdleTimer += dt;
+    if (speed < 30) birdIdleTimer += dt;
     else birdIdleTimer = 0;
 
-    if (birdIdleTimer > 1.0) {
+    if (birdIdleTimer > 0.5) {
       activeBird = null;
       phase = 'settling';
       settleTimer = 0;
@@ -459,10 +471,14 @@
   }
 
   function updateCamera(dt) {
+    var viewW = W / view.scale;
     if (phase === 'flying' && activeBird) {
-      view.targetX = activeBird.x + W / view.scale * 0.12;
+      view.targetX = activeBird.x + viewW * 0.12;
       view.targetY = U.clamp(activeBird.y - 60, -520, -140);
-    } else if (phase === 'aim' || phase === 'flying') {
+    } else if (phase === 'settling' || phase === 'aim') {
+      // 小鸟结束后把镜头拉回弹弓区域，
+      // 否则下一只小鸟会在镜头外就位，玩家看不到
+      view.targetX = anchor.x + viewW * 0.16;
       view.targetY = -250;
     }
     clampCam();

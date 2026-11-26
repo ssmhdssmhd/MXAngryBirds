@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img alt="version" src="https://img.shields.io/badge/version-v0.0.2-orange">
+  <img alt="version" src="https://img.shields.io/badge/version-v0.0.3-orange">
   <img alt="levels" src="https://img.shields.io/badge/levels-100-brightgreen">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-blue">
 </p>
@@ -113,6 +113,14 @@ Logo / Favicon 来自 [MXLOGO](https://github.com/ssmhdssmhd/MXLOGO) 品牌资�
 游戏内所有图形均由 Canvas 实时绘制，音效由 WebAudio 合成，无外部图片与音频资源。
 
 ## 版本历史
+
+### v0.0.3 · 2026-11-26
+
+- 修复发射后下一只小鸟迟迟不出现的问题：
+  - 小鸟结束飞行后相机未回位，导致下一只小鸟在镜头外就位（画面看起来「不显示」）。
+  - 相机在结算与瞄准阶段自动回到弹弓视野。
+- 缩短回合等待：静止判定阈值放宽（速度 < 30）、静止计时 0.5 秒、结算停留 0.7 秒。
+- 新增 4 秒飞行超时保护：小鸟卡在废墟中低速打转时也能自动进入结算，避免弹弓长期空置。
 
 ### v0.0.2 · 2026-11-26
 

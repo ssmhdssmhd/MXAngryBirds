@@ -152,7 +152,8 @@
       b.vy += this.gravityY * dt;
       b.vx *= 0.9995;
       b.vy *= 0.9995;
-      b.av *= 0.998;
+      // 圆形刚体额外增加滚动阻力，避免静止的圆在平面上因数值误差越滚越远
+      b.av *= b.shape === 'circle' ? 0.988 : 0.998;
       b.clampSpeed();
     }
 

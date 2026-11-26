@@ -166,7 +166,8 @@
         h: spec.h,
         r: spec.r,
         material: spec.material,
-        tag: spec.tag
+        tag: spec.tag,
+        isStatic: !!spec.isStatic
       });
       if (spec.tag === 'pig') {
         pigsLeft++;
